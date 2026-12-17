@@ -43,9 +43,9 @@ body {background:#2b70c3}
   min-height:35px;border-bottom:1px solid #153a77;padding:4px 5px 4px 9px;color:#fff;
 }
 .window:not(.is-active) .titlebar {background:linear-gradient(#99bbed,#648ccb 35%,#456da9 85%,#709cda)}
-.window-title {font:700 13px var(--sans);text-shadow:0 1px 2px #173768}
+.window-title {min-width:0;font:700 13px var(--sans);text-shadow:0 1px 2px #173768}
 .window-title img {width:20px;height:20px;image-rendering:auto}
-.window-controls {gap:3px}
+.window-controls {flex:none;gap:3px;touch-action:manipulation}
 .window-controls button {
   width:25px;height:23px;font:700 16px Arial,sans-serif;
   background:linear-gradient(145deg,#89bafa,#3f78d0 54%,#2353a6);border:1px solid #eaf5ff;
@@ -164,9 +164,14 @@ body {background:#2b70c3}
   #shortcuts{top:52px;left:7px;width:calc(100% - 14px);gap:2px}
   .shortcut{font-size:9px}
   .shortcut img{width:25px;height:25px}
-  #windows{inset:105px 0 var(--bar)}
-  .window.app-frame-window{height:calc(100% - 8px)}
-  .window[data-id="home"]{width:calc(100% - 16px)}
+  #windows{inset:0 0 var(--bar);--window-top:105px}
+  #windows .window:not(.is-max){
+    top:var(--window-top)!important;
+    height:calc(100% - var(--window-top) - 8px);
+  }
+  #windows .window.is-max{
+    inset:0!important;width:auto!important;height:auto!important;border-radius:0;
+  }
   .home-layout{padding:14px 12px;gap:6px 10px}
   .home-text h1{font-size:clamp(32px,9.9vw,54px)}
   .portrait{min-height:136px}
@@ -180,4 +185,11 @@ body {background:#2b70c3}
   .program-card small{font-size:11px}
   .app-frame-tools{padding:4px;gap:3px}
   .app-frame-tools .secondary{font-size:11px;padding:4px 5px}
+}
+
+/* Larger targets on compact layouts and touch input, including landscape. */
+@media (max-width:760px), (pointer:coarse) {
+  .titlebar{touch-action:manipulation;cursor:default}
+  .window-controls button{width:44px;height:44px;font-size:21px}
+  .task{height:38px;touch-action:manipulation}
 }

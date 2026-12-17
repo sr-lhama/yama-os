@@ -126,13 +126,19 @@ function bindWindow(record) {
   const {element, body} = record;
   const bar = element.querySelector('.titlebar');
   let drag;
-  element.addEventListener('pointerdown', () => selectWindow(record));
-  element.addEventListener('focusin', () => {
-    if (!element.classList.contains('is-active')) selectWindow(record);
+  const activate = event => {
+    if (!element.classList.contains('is-active') && !event.target.closest('[data-window]')) {
+      selectWindow(record);
+    }
+  };
+  element.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'touch') activate(event);
   });
+  element.addEventListener('focusin', activate);
+  element.addEventListener('click', activate);
   bar.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || event.target.closest('button') || element.classList.contains('is-max') ||
-        matchMedia('(max-width: 760px)').matches) return;
+    if (event.button !== 0 || event.pointerType === 'touch' || event.target.closest('button') ||
+        element.classList.contains('is-max') || matchMedia('(max-width: 760px)').matches) return;
     drag = {x:event.clientX, y:event.clientY, left:element.offsetLeft, top:element.offsetTop};
     bar.setPointerCapture(event.pointerId);
   });
@@ -191,6 +197,7 @@ function bindWindow(record) {
 }
 
 function toggleMaximize(record) {
+  if (!record.element.classList.contains('is-active')) selectWindow(record);
   const maximized = record.element.classList.toggle('is-max');
   const control = record.element.querySelector('[data-window="maximize"]');
   const label = maximized ? 'Restaurar tamanho' : 'Maximizar';
