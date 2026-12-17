@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#181326">
+  <meta name="description" content="Portfólio de design, web e projetos de Fabio Yamashita.">
+  <title>YAMA OS · Fabio Yamashita</title>
+  <link rel="icon" href="icons/yama.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="projects.js"></script>
+  <script defer src="media.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="desktop">
+    <div class="wallpaper" aria-hidden="true"><div class="sun"></div><div class="mountain m-back"></div><div class="mountain m-mid"></div><div class="mountain m-front"></div><div class="floor-grid"></div></div>
+    <header class="desktop-header">
+      <button class="brand" type="button" data-open="home"><img src="icons/yama.png" alt=""><span>YAMA<span class="brand-dot">.</span>OS</span></button>
+      <span class="desktop-caption">ARQUIVO PESSOAL <span></span> ORLANDO, FL</span>
+    </header>
+    <nav id="shortcuts" aria-label="Atalhos da área de trabalho"></nav>
+    <div class="wallmark" aria-hidden="true"><span>山下</span><small>ESTÚDIO DE FABIO YAMASHITA</small></div>
+    <main id="windows" aria-label="Janelas do YAMA OS"></main>
+    <div class="mascot-dock">
+      <div class="mascot-tip" id="mascot-tip" hidden>Eu sou o Sr. Lhama. Use a busca para encontrar uma marca, uma arte ou um projeto. <button type="button" data-open="search">Abrir busca</button></div>
+      <button type="button" id="mascot" aria-expanded="false" aria-controls="mascot-tip"><img src="icons/llama.png" alt="Sr. Lhama"><span>Sr. Lhama</span></button>
+    </div>
+    <aside id="launch-menu" hidden aria-label="Menu Iniciar"></aside>
+    <footer class="taskbar">
+      <button id="start" type="button" aria-expanded="false" aria-controls="launch-menu"><span class="start-glyph" aria-hidden="true"></span> Iniciar</button>
+      <div id="task-items" aria-label="Janelas abertas"></div>
+      <div class="tray"><span class="online" aria-hidden="true"></span><span id="clock" aria-label="Horário de Orlando"></span></div>
+    </footer>
+  </div>
+  <dialog id="lightbox" aria-label="Visualizador de mídia">
+    <div class="lightbox-header"><div><strong id="media-title"></strong><small id="media-project"></small></div><button type="button" data-media="close" aria-label="Fechar visualizador">×</button></div>
+    <div id="media-body"></div>
+    <div class="lightbox-footer"><button type="button" data-media="previous">Anterior</button><span id="media-count"></span><a id="media-original" target="_blank" rel="noopener">Abrir arquivo</a><button type="button" data-media="next">Próxima</button></div>
+  </dialog>
+  <noscript>Ative o JavaScript para abrir as pastas e a galeria do YAMA OS.</noscript>
+</body>
+</html>
