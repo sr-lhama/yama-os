@@ -3,12 +3,17 @@
 const projects = window.yamaProjects;
 const media = window.yamaMedia ?? [];
 const archives = window.yamaArchives ?? {};
+const launchers = window.yamaLaunchers ?? [];
+const launcherById = new Map(launchers.map(launcher => [launcher.id, launcher]));
+const launcherIcon = launcher => launcher.kind === 'game' ? 'games' : 'browser';
 const projectById = new Map(projects.map(project => [project.id, project]));
 const categoryLabels = ['Negócios', 'Marcas', 'Tecnologia', 'Clientes', 'Autorais', 'Pessoal'];
 const apps = {
   home: ['Bem-vindo', 'yama'],
   projects: ['Projetos', 'folder'],
   gallery: ['Galeria', 'gallery'],
+  browser: ['Navegador', 'browser'],
+  games: ['Jogos', 'games'],
   about: ['Sobre mim', 'profile'],
   timeline: ['Trajetória', 'timeline'],
   search: ['Busca', 'search'],
@@ -43,7 +48,9 @@ function externalLink(label, url) {
 
 function getApp(id) {
   const project = projectById.get(id);
-  return apps[id] || (project && [project.name, 'folder-' + project.tone]);
+  const launcher = launcherById.get(id);
+  return apps[id] || (project && [project.name, 'folder-' + project.tone]) ||
+    (launcher && [launcher.name, launcherIcon(launcher)]);
 }
 
 function selectWindow(record) {
@@ -58,7 +65,7 @@ function openWindow(id, options = {}) {
   let record = activeWindows.get(id);
   if (!record) {
     const element = document.createElement('section');
-    element.className = 'window';
+    element.className = launcherById.has(id) ? 'window app-frame-window' : 'window';
     element.dataset.id = id;
     element.setAttribute('aria-labelledby', 'title-' + id);
     const nav = ['home', 'projects', 'gallery', 'about', 'timeline'].includes(id) || projectById.has(id);
@@ -245,7 +252,8 @@ function homeContent() {
   return '<div class="home-layout"><div class="home-text"><p class="home-kicker">PORTFÓLIO PESSOAL</p>' +
     '<h1>Fabio <span>Yamashita</span></h1><p class="subtitle">Designer, empreendedor e criador de projetos.</p>' +
     '<p class="summary">Do Brasil a Orlando, meu trabalho passa por marcas, websites, camisetas e automação. Aqui estão os projetos e as histórias por trás deles.</p>' +
-    '<div class="home-actions">' + appButton('projects','primary','Abrir projetos') + appButton('gallery','secondary','Ver galeria') + '</div></div>' +
+    '<div class="home-actions">' + appButton('projects','primary','Abrir projetos') +
+    appButton('browser','secondary','Navegador') + appButton('games','secondary','Jogos') + '</div></div>' +
     '<figure class="portrait">' + (photo ? '<img src="' + photo.thumb + '" alt="Retrato criativo de Fabio Yamashita">' : '') +
     '<figcaption><b>山下</b>FABIO YAMASHITA · SR. YAMA</figcaption></figure></div>' +
     '<div class="home-index"><h2>PASTAS EM DESTAQUE</h2><div class="home-pins">' +
@@ -299,13 +307,19 @@ function projectContent(id) {
   const inline = all.filter(item => item.thumb);
   const cover = inline.find(item => item.kind === 'Imagem') ?? inline[0];
   const archiveLinks = (project.archive ?? []).filter(folder => archives[folder]).map(folder => externalLink(folder, archives[folder]));
-  const links = (project.links ?? []).map(([text, href]) => externalLink(text, href));
+  const programs = launchers.filter(launcher => launcher.project === id);
+  const programLinks = programs.map(launcher =>
+    '<button class="primary" type="button" data-open="' + launcher.id + '">' + icon(launcherIcon(launcher)) +
+    escapeHtml(launcher.kind === 'game' ? launcher.label : 'Abrir no Navegador') + '</button>');
+  const links = (project.links ?? []).filter(([,href]) => !programs.some(launcher => href === launcher.url || href === launcher.live))
+    .map(([text, href]) => externalLink(text, href));
   return '<div class="pane"><p class="eyebrow">' + escapeHtml(project.group) + '</p><div class="project-top"><div><h1>' +
     escapeHtml(project.name) + '</h1><span class="project-status">' + escapeHtml(project.status) + '</span><p><strong>' +
     escapeHtml(project.summary) + '</strong></p><p>' + escapeHtml(project.description) + '</p></div>' +
     (cover ? '<button class="project-cover" type="button" data-slide="' + cover.id + '" aria-label="Abrir imagem do projeto"><img src="' +
       cover.thumb + '" alt="' + escapeHtml(cover.name) + '"></button>' : '') + '</div>' +
     (project.details?.length ? '<ul class="details">' + project.details.map(item => '<li>' + escapeHtml(item) + '</li>').join('') + '</ul>' : '') +
+    (programLinks.length ? '<div class="link-row project-programs">' + programLinks.join('') + '</div>' : '') +
     (links.length ? '<div class="link-row">' + links.join('') + '</div>' : '') +
     (inline.length ? '<h2>Galeria do projeto</h2><div class="gallery-grid">' + inline.slice(0, 6).map(galleryCard).join('') + '</div>' : '') +
     (all.length ? '<div class="link-row"><button class="primary" type="button" data-open="gallery" data-project="' + id + '">' +
@@ -358,18 +372,56 @@ function updateSearch(record) {
   const foundProjects = projects.filter(project => searchKey([project.name,project.short,project.summary,project.group].join(' ')).includes(term));
   const foundFiles = media.filter(item => searchKey(item.name + ' ' + projectTitle(item.project)).includes(term));
   record.searchMatches = foundFiles;
+  const foundLaunchers = launchers.filter(item => searchKey(item.name + ' ' + item.label).includes(term));
   const results = foundProjects.map(project => searchResult(project.id, 'folder-' + project.tone, project.name, project.group, 'data-open'))
+    .concat(foundLaunchers.map(item => searchResult(item.id, launcherIcon(item), item.name, item.label, 'data-open')))
     .concat(foundFiles.slice(0, 36).map(item => searchResult(item.id, 'gallery', item.name, projectTitle(item.project), 'data-slide')));
   resultsElement.innerHTML = results.join('') || '<div class="empty">Nenhum resultado. Tente outro termo.</div>';
   if (foundFiles.length > 36) {
     resultsElement.insertAdjacentHTML('beforeend', '<p>Mostrando 36 arquivos. Abra a Galeria para aplicar mais filtros.</p>');
   }
-  setStatus(record, (foundProjects.length + foundFiles.length) + ' resultados');
+  setStatus(record, (foundProjects.length + foundLaunchers.length + foundFiles.length) + ' resultados');
+}
+
+function launcherCatalog(kind) {
+  const games = kind === 'game';
+  const items = launchers.filter(item => item.kind === kind);
+  return '<div class="pane"><div class="pane-head"><h1>' + (games ? 'Jogos' : 'Navegador') + '</h1>' +
+    '<p>' + (games ? 'Abra o jogo para jogar direto no YAMA OS.' : 'Escolha um dos sites criados nos projetos.') + '</p></div>' +
+    '<div class="program-grid">' + items.map(item =>
+      '<button class="program-card" type="button" data-open="' + item.id + '">' +
+      icon(launcherIcon(item)) + '<span><strong>' + escapeHtml(item.name) + '</strong><small>' +
+      escapeHtml(item.label) + '</small></span></button>').join('') + '</div></div>';
+}
+
+function renderLauncher(record, launcher) {
+  const isGame = launcher.kind === 'game';
+  const address = new URL(launcher.url, window.location.href);
+  const internal = address.origin === window.location.origin;
+  record.body.classList.add('app-frame-body');
+  record.body.innerHTML = '<div class="app-frame-tools">' +
+    appButton(isGame ? 'games' : 'browser', 'secondary', isGame ? 'Todos os jogos' : 'Todos os sites') +
+    '<a class="secondary" href="' + escapeHtml(launcher.url) + '" target="_blank" rel="noopener noreferrer">Abrir em nova aba</a>' +
+    (launcher.live ? externalLink(launcher.liveLabel, launcher.live) : '') + '</div>' +
+    (!isGame ? '<div class="app-address">' + icon('browser') +
+      '<input aria-label="Endereço desta página" class="field" value="' + escapeHtml(address.href) + '" readonly></div>' : '') +
+    (!internal ? '<p class="app-frame-note">Se a página não aparecer na janela, use “Abrir em nova aba”.</p>' : '') +
+    '<iframe title="' + escapeHtml(launcher.name) + '" src="' + escapeHtml(launcher.url) + '" allow="fullscreen" allowfullscreen' +
+    (internal ? '' : ' sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"') + '></iframe>';
+  setStatus(record, launcher.label);
 }
 
 function render(record) {
   const {id, body} = record;
-  if (id === 'home') {
+  const launcher = launcherById.get(id);
+  if (launcher) {
+    renderLauncher(record, launcher);
+  } else if (id === 'browser' || id === 'games') {
+    const kind = id === 'games' ? 'game' : 'site';
+    body.innerHTML = launcherCatalog(kind);
+    const count = launchers.filter(item => item.kind === kind).length;
+    setStatus(record, count + (id === 'games' ? (count === 1 ? ' jogo' : ' jogos') : ' sites'));
+  } else if (id === 'home') {
     body.innerHTML = homeContent();
     setStatus(record, projects.length + ' pastas · ' + media.filter(item => item.thumb).length + ' prévias');
   } else if (id === 'about') {
@@ -452,9 +504,13 @@ function closeLaunchMenu() {
   startButton.setAttribute('aria-expanded','false');
 }
 
-const shortcuts = ['projects','gallery','about','timeline','search','contact'];
-document.querySelector('#shortcuts').innerHTML = shortcuts.map(id => appButton(id,'shortcut')).join('');
-launchMenu.innerHTML = '<header>YAMA.OS</header>' + ['home', ...shortcuts].map(id => appButton(id,'')).join('');
+const shortcuts = ['browser', 'projects', 'games', 'gallery', 'about', 'search'];
+document.querySelector('#shortcuts').innerHTML = shortcuts.map(id => appButton(id, 'shortcut')).join('');
+const menuPortrait = portrait();
+launchMenu.innerHTML = '<header>' + (menuPortrait ? '<img src="' + menuPortrait.thumb + '" alt="">' : icon('yama')) +
+  '<div><strong>Fabio Yamashita</strong><span>YAMA OS</span></div></header>' +
+  '<div class="launch-columns"><div>' + ['browser', 'games', 'projects', 'gallery'].map(id => appButton(id, '')).join('') +
+  '</div><div>' + ['home', 'about', 'timeline', 'search', 'contact'].map(id => appButton(id, '')).join('') + '</div></div>';
 
 document.addEventListener('click', event => {
   const open = event.target.closest('[data-open]');
@@ -475,6 +531,7 @@ document.addEventListener('click', event => {
 startButton.addEventListener('click', () => {
   launchMenu.hidden = !launchMenu.hidden;
   startButton.setAttribute('aria-expanded',String(!launchMenu.hidden));
+  if (!launchMenu.hidden) launchMenu.querySelector('button')?.focus();
 });
 
 const mascot = document.querySelector('#mascot');
@@ -501,7 +558,7 @@ document.addEventListener('keydown', event => {
     if (event.key === 'ArrowRight') stepMedia(1);
     return;
   }
-  if (event.key === 'Escape') closeLaunchMenu();
+  if (event.key === 'Escape' && !launchMenu.hidden) { closeLaunchMenu(); startButton.focus(); }
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault();
     openWindow('search');

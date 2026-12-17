@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#f7f4ef">
+  <title>Bathroom Estimate | VOSS Remodeling</title>
+  <meta name="description" content="Explore a walk-in shower conversion or a full bathroom remodel with VOSS Remodeling in Orlando, FL.">
+  <link rel="icon" href="assets/mark.png" type="image/png">
+  <link rel="preload" href="assets/editorial.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="comparison.css">
+  <link rel="stylesheet" href="bathroom-estimate.css">
+  <script src="comparison.js" defer></script>
+  <script src="bathroom-estimate.js" defer></script>
+</head>
+<body class="bath-page">
+  <a class="skip-link" href="#bath-main">Skip to content</a>
+  <header class="wrap bath-header">
+    <a href="../" aria-label="VOSS Remodeling home">
+      <img src="assets/light.png" alt="VOSS Remodeling" width="565" height="427">
+    </a>
+    <a class="bath-back" href="../"><span aria-hidden="true">←</span> Back to home</a>
+  </header>
+  <main class="wrap bath-layout" id="bath-main">
+    <section class="bath-intro" aria-labelledby="bath-title">
+      <p class="kicker">Bathroom Remodeling · Orlando, FL</p>
+      <h1 id="bath-title">Trade your tub for a <em>walk-in shower.</em></h1>
+      <p>Planning a shower upgrade or a full bathroom remodel? Tell us what you have in mind so we can scope your estimate.</p>
+    </section>
+
+    <section class="bath-panel" aria-label="Bathroom estimate">
+      <div class="bath-meter">
+        <p class="bath-meter-label" id="bath-progress-label">Step 1 of 3</p>
+        <progress id="bath-progress" aria-label="Estimate progress" value="1" max="3">1 of 3</progress>
+      </div>
+      <form id="bath-form" method="post" autocomplete="off" aria-describedby="bath-preview-note">
+        <fieldset class="bath-step" disabled>
+          <legend class="sr-only">Project type</legend>
+          <h2 tabindex="-1">What would you like to change?</h2>
+          <div class="bath-options">
+            <button type="button" class="bath-option" value="Tub-to-shower conversion">
+              <span><strong>Tub-to-shower conversion</strong><small>Replace your old tub with a walk-in shower.</small></span>
+              <span class="bath-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="bath-option" value="Shower renovation">
+              <span><strong>Shower renovation</strong><small>Update an existing shower.</small></span>
+              <span class="bath-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="bath-option" value="Full bathroom remodel">
+              <span><strong>Full bathroom remodel</strong><small>Renovate the room from floor to fixtures.</small></span>
+              <span class="bath-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </fieldset>
+        <fieldset class="bath-step" hidden disabled>
+          <legend class="sr-only">Location and timing</legend>
+          <h2 tabindex="-1">Where and when?</h2>
+          <p class="bath-field">
+            <label for="bath-zip">Project ZIP code</label>
+            <input id="bath-zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="12345" required>
+          </p>
+          <p class="bath-field">
+            <label for="bath-timeline">When are you looking to start?</label>
+            <select id="bath-timeline" required>
+              <option value="">Choose a timeframe</option>
+              <option>As soon as possible</option>
+              <option>In the next 1–3 months</option>
+              <option>In 3 months or later</option>
+              <option>Just planning for now</option>
+            </select>
+          </p>
+          <div class="bath-actions">
+            <button class="bath-back" type="button" data-back>← Back</button>
+            <button class="button" type="submit">Continue <span aria-hidden="true">→</span></button>
+          </div>
+        </fieldset>
+        <fieldset class="bath-step" hidden disabled>
+          <legend class="sr-only">Contact details</legend>
+          <h2 tabindex="-1">How can we reach you?</h2>
+          <p class="bath-helper" id="bath-contact-help">Enter a phone number or an email address.</p>
+          <p class="bath-field">
+            <label for="bath-name">Full name</label>
+            <input id="bath-name" maxlength="100" required>
+          </p>
+          <div class="bath-contact">
+            <p class="bath-field">
+              <label for="bath-phone">Phone</label>
+              <input id="bath-phone" type="tel" maxlength="25" aria-describedby="bath-contact-help">
+            </p>
+            <p class="bath-field">
+              <label for="bath-email">Email</label>
+              <input id="bath-email" type="email" maxlength="254" aria-describedby="bath-contact-help">
+            </p>
+          </div>
+          <div class="bath-actions">
+            <button class="bath-back" type="button" data-back>← Back</button>
+            <button class="button" type="submit">Preview My Estimate Request</button>
+          </div>
+        </fieldset>
+      </form>
+      <div id="bath-complete" hidden>
+        <p class="kicker">Estimate request preview</p>
+        <h2 tabindex="-1">Your project details are ready.</h2>
+        <dl class="bath-summary">
+          <div><dt>Project</dt><dd id="bath-summary-project"></dd></div>
+          <div><dt>ZIP code</dt><dd id="bath-summary-zip"></dd></div>
+          <div><dt>Timing</dt><dd id="bath-summary-timeline"></dd></div>
+        </dl>
+        <p class="bath-helper">Once the form is live, the VOSS team will follow up to discuss your project and the next step for your estimate.</p>
+        <button class="bath-back bath-restart" type="button">Start over <span aria-hidden="true">↻</span></button>
+      </div>
+      <p class="bath-note" id="bath-preview-note">Website preview. Use sample contact details. This form does not send or save them.</p>
+      <noscript><p class="bath-note">Enable JavaScript to try the estimate preview.</p></noscript>
+    </section>
+
+    <figure class="bath-visual" aria-labelledby="bath-comparison-caption">
+      <div class="comparison-stage">
+        <img class="comparison-photo" src="assets/hero-bathroom.jpg" alt="Concept of the same bathroom remodeled with a glass walk-in shower" width="1536" height="1024">
+        <img class="comparison-photo comparison-photo--before" src="assets/bathroom-before.webp" alt="Concept of the dated bathroom with a worn tub and tile" width="1200" height="800">
+        <span class="comparison-label comparison-label--before" aria-hidden="true">Before</span>
+        <span class="comparison-label comparison-label--after" aria-hidden="true">After</span>
+        <input class="comparison-range" type="range" min="0" max="100" value="45" aria-label="Compare the bathroom before and after">
+        <span class="comparison-divider" aria-hidden="true"></span>
+        <span class="comparison-handle" aria-hidden="true"><i></i><i></i></span>
+      </div>
+      <figcaption id="bath-comparison-caption">Illustrative remodeling concept. Drag to see the before and after.</figcaption>
+    </figure>
+  </main>
+</body>
+</html>
